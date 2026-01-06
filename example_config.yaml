@@ -1,18 +1,53 @@
 
+# MySQL Connection Settings
 mysql:
   host: 'localhost'
   port: 8306
   user: 'root'
   password: 'root'
 
+# ClickHouse Connection Settings
 clickhouse:
   host: 'localhost'
   port: 8323
   user: 'default'
   password: 'default'
 
+# Binlog Replicator Settings
 binlog_replicator:
   data_dir: '/home/user/binlog/'
   records_per_file: 100000
 
-databases: 'database_name_pattern_*'
+
+
+
+# Optional Settings
+# exclude_databases: ['mysql', 'information_schema', 'performance_schema']  # Databases to exclude
+# exclude_tables: ['temp_*', 'backup_*']  # Tables to exclude
+
+# target_databases:                  # Map source databases to different target databases
+#   source_db: target_db
+
+# log_level: 'info'                 # Logging level: debug, info, warning, error
+# optimize_interval: 86400          # Interval for OPTIMIZE FINAL calls (1 day in seconds)
+# auto_restart_interval: 3600       # Auto-restart interval (1 hour in seconds)
+
+# indexes:                          # Custom indexes to create
+#   - databases: '*'
+#     tables: ['users', 'orders']
+#     index: 'INDEX email_idx email TYPE bloom_filter GRANULARITY 1'
+
+# partition_bys:                     # Custom partitioning
+#   - databases: '*'
+#     tables: ['events', 'logs']
+#     partition_by: 'toYYYYMM(created_at)'
+
+# http_host: '0.0.0.0'             # HTTP API host (for monitoring/control)
+# http_port: 9128                  # HTTP API port
+
+# types_mapping:                   # Custom type mappings
+#   'char(36)': 'UUID'
+
+
+# ignore_deletes: false             # Set to true to ignore DELETE operations
+# mysql_timezone: 'UTC'             # MySQL timestamp timezone conversion

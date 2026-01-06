@@ -1,7 +1,6 @@
-version: '2'
 services:
   clickhouse_db:
-    image: bitnami/clickhouse:latest
+    image: clickhouse/clickhouse-server:latest
     logging:
       driver: "json-file"
       options:
@@ -16,13 +15,13 @@ services:
     ports:
       - 9123:9123
     volumes:
-      - ./tests_override.xml:/bitnami/clickhouse/etc/conf.d/override.xml:ro
+      - ./tests_override.xml:/etc/clickhouse-server/config.d/override.xml:ro
     healthcheck:
-      test: ["CMD", "true"]
-      interval: 5s
-      timeout: 1s
-      retries: 1
-      start_period: 15s
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8123/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
   mysql_db:
     image: mysql:8.4.3
@@ -37,30 +36,30 @@ services:
     networks:
       - default
     healthcheck:
-      test: ["CMD", "true"]
-      interval: 5s
-      timeout: 1s
-      retries: 1
-      start_period: 15s
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-P", "3306", "-u", "root", "-padmin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
-  mariadb_db:
-    image: mariadb:11.5.2
-    environment:
-      - MARIADB_DATABASE=admin
-      - MARIADB_ROOT_HOST=%
-      - MARIADB_ROOT_PASSWORD=admin
-    networks:
-      default:
-    ports:
-      - 9307:3306
-    volumes:
-      - ./test_mariadb.cnf:/etc/mysql/my.cnf:ro  # Adjust path to MariaDB config location if needed
-    healthcheck:
-      test: ["CMD", "true"]
-      interval: 5s
-      timeout: 1s
-      retries: 1
-      start_period: 15s
+  # mariadb_db:
+  #   image: mariadb:11.5.2
+  #   environment:
+  #     - MARIADB_DATABASE=admin
+  #     - MARIADB_ROOT_HOST=%
+  #     - MARIADB_ROOT_PASSWORD=admin
+  #   networks:
+  #     default:
+  #   ports:
+  #     - 9307:3306
+  #   volumes:
+  #     - ./test_mariadb.cnf:/etc/mysql/my.cnf:ro  # Adjust path to MariaDB config location if needed
+  #   healthcheck:
+  #     test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+  #     start_period: 30s
 
   replicator:
     build:
@@ -80,6 +79,4 @@ services:
       clickhouse_db:
         condition: service_healthy
       mysql_db:
-        condition: service_healthy
-      mariadb_db:
         condition: service_healthy
